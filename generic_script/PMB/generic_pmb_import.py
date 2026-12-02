@@ -134,25 +134,33 @@ def import_authorities(nodes_series):
         cur.execute(sql, (value))
 
 def import_notices(notices_df):
-    notices_df["code"] = relative_folder(notices_df)
     notices_df["index_n_gen"] = notices_df["remarks"].str.lower()
     notices_df["index_n_resume"] = notices_df["content"].str.lower()
     notices_df["index_sew"] = notices_df["subfolder_title"].str.lower()
     sql = """
         INSERT INTO notices (typdoc, tit1, tit2, tit3, tit4, year, nocoll, code, npages, ill, size, accomp, n_gen, n_contenu, 
         n_resume, lien, index_l, index_serie, index_matieres, index_n_gen, index_n_contenu, index_n_resume, index_sew, index_wew, 
-        commentaire_gestion, create_date, update_date, thumbnail_url) VALUES ('h', %s, %s, '', '', '', '', %s, '', '', '', '',
+        commentaire_gestion, create_date, update_date, thumbnail_url) VALUES ('h', %s, '', '', %s, '', '', '', '', '', '', '',
         %s, '', %s, '', '', '', '', %s, '', %s, %s, %s, '', NOW(), NOW(), '');
     """
     inserted_ids = []
     for i, row in enumerate(notices_df.itertuples(index=False)):
+        print(row.year_low)
+        print(row.year_high)
+        if not pd.isna(row.year_low) and not pd.isna(row.year_high):
+            date = f"{row.year_low}-{row.year_high}"
+        elif not pd.isna(row.year_low):
+            date = row.year_low
+        else:
+            date = "s.d."
+        print(date)
         if i % 50:
             print(i)
         if row.code.count("/") == 1:
-            cur.execute(sql, (row.subfolder_title, row.sub_subfolder_title, row.code, row.remarks, row.content, row.index_n_gen, 
+            cur.execute(sql, (row.subfolder_title + f", {date}", row.sub_subfolder_title, row.code, row.remarks, row.content, row.index_n_gen, 
                               row.index_n_resume, row.index_sew, row.subfolder_title))
         elif row.code.count("/") == 2:
-            cur.execute(sql, (row.sub_subfolder_title, row.subfolder_title, row.code, row.remarks, row.content, row.index_n_gen, 
+            cur.execute(sql, (row.sub_subfolder_title + f", {date}", row.subfolder_title, row.code, row.remarks, row.content, row.index_n_gen, 
                               row.index_n_resume, row.index_sew, row.subfolder_title))
         inserted_ids.append(cur.lastrowid)
     notices_df["notice_id"] = inserted_ids
@@ -164,8 +172,9 @@ def link_authors_to_notices(notices_df, authors_df):
         list(dict.fromkeys(n.strip() for n in names)) if isinstance(names, list) else names
         for names in tmp_df["author_name"].str.split(";")
     ]
-    tmp_df["main_author"] = tmp_df["author_name"].str[0]
-    tmp_df["secondary_authors"] = tmp_df["author_name"].str[1:]
+    # tmp_df["main_author"] = tmp_df["author_name"].str[0]
+    tmp_df["secondary_authors"] = tmp_df["author_name"]
+    tmp_df["responsability_type"] = 2
     tmp_df = tmp_df.explode("author_name").dropna(subset=["author_name"]).reset_index(drop=True)
     tmp_df = tmp_df.merge(authors_df[["author_name", "author_id"]], on=["author_name"], how="inner")
     sql = """
@@ -173,13 +182,12 @@ def link_authors_to_notices(notices_df, authors_df):
         responsability_ordre) VALUES (%s, %s, '070', %s, %s);
     """
     for row in tmp_df.itertuples(index=False):
-        if row.author_name == row.main_author:
-            responsability_type = 0
-            responsability_ordre = 0
-        elif row.author_name in row.secondary_authors:
-            responsability_type = 1
-            responsability_ordre = row.secondary_authors.index(row.author_name)
-        cur.execute(sql, (row.author_id, row.notice_id, responsability_type, responsability_ordre))
+        # if row.author_name == row.main_author:
+        #     responsability_type = 0
+        #     responsability_ordre = 0
+        # elif row.author_name in row.secondary_authors:
+        responsability_ordre = row.secondary_authors.index(row.author_name)
+        cur.execute(sql, (row.author_id, row.notice_id, row.responsability_type, responsability_ordre))
 
 def link_categories_to_notices(notices_df, categories_cols):
     categories_df = pd.DataFrame()
@@ -211,16 +219,22 @@ def insert_custom_values(notices_df, custom_cols):
         if col in ["square_degree", "company", "country", "old_province", "localities", "resource", "commodities", "old_id"]:
             custom_values_df[col] = custom_values_df[col].str.split(";")
             custom_values_df = custom_values_df.explode(col)
+            custom_values_df[col] = custom_values_df[col].fillna("n.d.")
         cur.execute(select_sql, (col,))
         result = cur.fetchone()
         for row in custom_values_df.itertuples(index=False):
+            # print(result[0])
+            # print(row[0])
+            # print(row[1])
             if col in ["square_degree", "company", "country", "old_province", "localities", "resource", "commodities", "old_id"]:
                 custom_field = "notices_custom_small_text"
-            elif col in ["year_low", "year_high"]:
-                custom_field = "notices_custom_integer"
-            insert_sql = f"INSERT INTO notices_custom_values (notices_custom_champ, notices_custom_origine, {custom_field}, notices_custom_order) VALUES (%s, %s, %s, 0)"
-            if pd.isna(row[1]) is False:
+                insert_sql = f"INSERT INTO notices_custom_values (notices_custom_champ, notices_custom_origine, {custom_field}, notices_custom_order) VALUES (%s, %s, %s, 0)"
                 cur.execute(insert_sql, (result[0], row[0], row[1]))
+            elif col in ["year_low", "year_high"]:
+                if not pd.isna(row[1]):
+                    custom_field = "notices_custom_integer"
+                    insert_sql = f"INSERT INTO notices_custom_values (notices_custom_champ, notices_custom_origine, {custom_field}, notices_custom_order) VALUES (%s, %s, %s, 0)"
+                    cur.execute(insert_sql, (result[0], row[0], row[1]))
 
 def compute_signature(notices_df, repertoire_id):
     cur.execute(f"SELECT repertoire_path FROM upload_repertoire WHERE repertoire_id = {repertoire_id}")
@@ -268,11 +282,10 @@ def import_pdf_documents(notices_df, repertoire_id):
     return inserted_ids
 
 repertoire_ids = [2]
-ids_cols = ["folder_id", "subfolder_id", "subsubfolder_id"]
 std_cols = ["subfolder_title", "sub_subfolder_title", "content", "remarks"]
 authors_col = ["author_name"]
 categories_cols = ["document_type", "theme", "new_province"]
-custom_cols = ["old_id", "square_degree", "company", "year_low", "year_high", "country", "old_province", "localities", "resource", "commodities"]
+custom_cols = ["unique_id", "old_id", "square_degree", "company", "year_low", "year_high", "country", "old_province", "localities", "resource", "commodities"]
 folder_ids = [5, 6, 7, 8, 11, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 254, 258, 259, 260, 262, 263, 268, 270, 272, 280]
 # folder_ids = None
 
@@ -289,20 +302,21 @@ with pymysql.connect(**db) as con:
 
             excel_df = pd.read_excel(EXCEL_PATH)
             # excel_df = excel_df[:10]
+            if folder_ids:
+                excel_df = excel_df[excel_df["folder_id"].isin(folder_ids)]
             
+            excel_df = fill_id_cols(excel_df)
+
             excel_df = excel_df.rename(columns=dict_cols)
             excel_df["years"] = excel_df["years"].astype(str)
             excel_df["year_low"] = excel_df["years"].str.split('-').str[0]
             excel_df["year_high"] = excel_df["years"].str.split('-').str[1]
             excel_df = excel_df.drop("years", axis=1)
-            excel_df = excel_df[ids_cols + std_cols + authors_col + categories_cols + custom_cols]
+            excel_df["unique_id"] = relative_folder(excel_df)
             
+            excel_df = excel_df[std_cols + authors_col + categories_cols + custom_cols]
             print(excel_df.columns)
 
-            if folder_ids:
-                excel_df = excel_df[excel_df["folder_id"].isin(folder_ids)]
-
-            excel_df = fill_id_cols(excel_df)
 
             print(len(excel_df))
             
@@ -310,15 +324,15 @@ with pymysql.connect(**db) as con:
             
             for col in ["country", "old_province", "new_province", "square_degree", "localities", "company", "author_name", "resource", "commodities", "document_type", "theme"]:
                 excel_df[col] = excel_df[col].str.replace('\n', ';')
-                excel_df[col] = excel_df[col].str.split(";").explode().str.strip().groupby(level=0).agg(list).str.join(";")
+                excel_df[col] = excel_df[col].str.split(";").map(sorted, na_action="ignore").explode().str.strip().str.strip('\n').groupby(level=0).agg(list).str.join(";")
             
             for col in ["document_type", "theme", "new_province"]:
                 excel_df[col] = excel_df[col].str.normalize('NFKD').str.encode('ascii', errors='ignore').str.decode('utf-8').str.upper()
-            for col in ["folder_id", "subfolder_id", "subsubfolder_id", "year_low", "year_high"]:
+            for col in ["year_low", "year_high"]:
                 excel_df[col] = excel_df[col].astype(str).str.replace('\xa0', '').str.replace('\u00a0', '').str.strip()
                 excel_df[col] = pd.to_numeric(excel_df[col], errors='coerce')
                 excel_df[col] = excel_df[col].astype("Int64")
-            for col in ["old_id", "company", "author_name", "country", "new_province", "old_province", "square_degree", "localities", "resource", "commodities"]:
+            for col in ["unique_id", "old_id", "company", "author_name", "country", "new_province", "old_province", "square_degree", "localities", "resource", "commodities"]:
                 excel_df[col] = excel_df[col].astype(str).str.replace('\xa0', '').str.replace('\u00a0', '').str.strip()
             for col in ["subfolder_title", "sub_subfolder_title", "content", "remarks"]:
                 excel_df[col] = excel_df[col].fillna("")
