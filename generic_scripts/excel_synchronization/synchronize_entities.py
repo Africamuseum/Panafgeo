@@ -14,7 +14,7 @@ TENANT_ID = os.getenv("TENANT_ID")
 HOSTNAME = os.getenv("HOSTNAME")
 
 excel_list = ["MRAC_Géomines_Manono.xlsm", "AGR_Géomines_Manono.xlsm", "MRAC_CSK.xlsm", "MRAC_DOSSIERS_G.xlsm", "MRAC_Kasai.xlsm"]
-proper_names = ["Auteurs", "Entreprises"]
+entities = ["Auteurs", "Entreprises"]
 
 if __name__ == '__main__':
     try:
@@ -44,8 +44,8 @@ if __name__ == '__main__':
         url = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/root:/{path_relative_to_root}:/children"
         response = requests.get(url, headers=headers)
         items = response.json().get("value", [])
-        with pd.ExcelWriter("proper_names.xlsx") as writer:
-            for name in proper_names:
+        with pd.ExcelWriter("entities.xlsx") as writer:
+            for entity in entities:
                 values_list = []
                 for item in items:
                     print(item["name"])
@@ -58,13 +58,13 @@ if __name__ == '__main__':
                             bytes_file_obj = io.BytesIO()
                             bytes_file_obj.write(response.content)
                             bytes_file_obj.seek(0)
-                            df = pd.read_excel(bytes_file_obj, sheet_name=name)
+                            df = pd.read_excel(bytes_file_obj, sheet_name=entity)
                             values_list.append(df)
                 
                 values_df = pd.concat(values_list, ignore_index=True).drop_duplicates("Nom")
 
                 print(len(values_df))
-                values_df.to_excel(writer, sheet_name=name, index=False)
+                values_df.to_excel(writer, sheet_name=entity, index=False)
     
         print("Synchronization complete")
     except Exception as e:
