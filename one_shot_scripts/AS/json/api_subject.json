@@ -1,0 +1,26 @@
+{
+	"jsonmodel_type":"subject",
+	"title": null,
+	"external_ids":[],
+	"publish":true,
+	"is_slug_auto":false,
+	"used_within_repositories":[],
+	"used_within_published_repositories":[],
+	"terms": [
+        {
+            "term": null,
+            "term_type": "genre_form",
+            "jsonmodel_type": "term",
+			"vocabulary":"/vocabularies/1"
+        },
+		{
+            "term": null,
+            "term_type": "genre_form",
+            "jsonmodel_type": "term",
+			"vocabulary":"/vocabularies/1"
+        }
+    ],
+	"external_documents":[],
+	"vocabulary":"/vocabularies/1",
+	"source": "rbgenr"
+}

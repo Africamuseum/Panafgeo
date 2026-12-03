@@ -1,0 +1,40 @@
+{
+  "jsonmodel_type": "resource",
+  "publish": true,
+  "extents": [
+    {
+      "jsonmodel_type": "extent",
+      "portion": "whole",
+      "number": "500",
+      "extent_type": "linear_feet"
+    }
+  ],
+  "lang_materials": [
+    {
+      "jsonmodel_type": "lang_material",
+      "notes": [],
+      "language_and_script": {
+        "jsonmodel_type": "language_and_script",
+        "language": "fre"
+      }
+    }
+  ],
+  "dates": [
+    {
+      "jsonmodel_type": "date",
+      "date_type": "single",
+      "label": "creation",
+      "begin": null
+    }
+  ],
+  "is_slug_auto": true,
+  "restrictions": false,
+  "is_finding_aid_status_published": true,
+  "revision_statements": [],
+  "instances": [],
+  "title": null,
+  "id_0": null,
+  "level": "collection",
+	"finding_aid_language": "fre",
+    "finding_aid_script": "Latn"
+}

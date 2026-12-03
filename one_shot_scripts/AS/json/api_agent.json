@@ -1,0 +1,27 @@
+{
+	"publish": true,
+	"jsonmodel_type": null,
+	"is_slug_auto": true,
+	"names": [
+		{
+			"jsonmodel_type": null,
+			"primary_name": null,
+			"sort_name": null,
+			"use_dates": [],
+			"authorized": true,
+			"is_display_name": true,
+			"parallel_names": [],
+			"name_order": "direct"
+		}],
+	"display_name": {
+		"primary_name": null,
+		"authorized": true,
+		"is_display_name": true,
+		"name_order": "direct",
+		"jsonmodel_type": null,
+		"use_dates": [],
+		"parallel_names": []
+	},
+	"title": null,
+	"agent_type": null
+}

@@ -1,0 +1,22 @@
+{
+	"jsonmodel_type": "archival_object",
+	"publish": true,
+	"component_id": null,
+	"external_ids": [],
+	"subjects": [],
+	"linked_events": [],
+	"extents": [],
+	"lang_materials": [],
+	"dates": [],
+	"external_documents": [],
+	"rights_statements": [],
+	"linked_agents": [],
+	"is_slug_auto": false,
+	"restrictions_apply": false,
+	"ancestors": [],
+	"instances": [],
+	"notes": [],
+	"level": null,
+	"title": null,
+	"resource": { "ref": null }
+}
