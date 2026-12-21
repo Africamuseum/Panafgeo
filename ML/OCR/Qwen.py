@@ -1,8 +1,8 @@
 import math
 import json
 import httpx
-from ML.utils.utils import setup_response
-from ML.utils.status import Status
+from ML.OCR_Pipeline.utils.utils import setup_response
+from ML.OCR_Pipeline.utils.status import Status
 
 
 class Qwen:

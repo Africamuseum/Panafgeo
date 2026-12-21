@@ -1,6 +1,5 @@
 import pandas as pd
-from ML.utils.status import Status
-
+from status import Status
 
 class Accuracy:
     def __init__(self, model):

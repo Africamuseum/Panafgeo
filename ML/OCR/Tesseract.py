@@ -1,6 +1,6 @@
 import pytesseract
-from ML.utils.utils import setup_response
-from ML.utils.status import Status
+from utils import setup_response
+from status import Status
 
 class Tesseract():
     def __init__(self, img, img_path, ops):

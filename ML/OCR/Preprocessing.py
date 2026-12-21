@@ -1,9 +1,9 @@
-from ML.Preprocessing.Crop import Crop
-from ML.Preprocessing.ConvertColor import ConvertColor
-from ML.Preprocessing.RemoveNoise import RemoveNoise
-from ML.Preprocessing.EnhanceContrast import EnhanceContrast
-from ML.Preprocessing.Rotate import Rotate
-from ML.Preprocessing.FixTilt import FixTilt
+from Crop import Crop
+from ConvertColor import ConvertColor
+from RemoveNoise import RemoveNoise
+from EnhanceContrast import EnhanceContrast
+from Rotate import Rotate
+from FixTilt import FixTilt
 
 class Preprocessing:
     def __init__(self, ops):

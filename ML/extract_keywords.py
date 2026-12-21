@@ -62,7 +62,7 @@ async def process(content):
     return keywords_list
 
 if __name__ == "__main__":
-    with open("testset/01789_01.json", "r", encoding="utf-8") as f:
+    with open("input/01789_01.json", "r", encoding="utf-8") as f:
         content = f.read()
     content = json.loads(content)
     keywords_list = asyncio.run(process(content))

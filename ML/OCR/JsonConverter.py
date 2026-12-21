@@ -1,6 +1,6 @@
 import json
 import os
-from ML.utils.utils import relative_folder
+from utils import relative_folder
 
 class JsonConverter:
     def __init__(self, output_path):

@@ -1,5 +1,5 @@
 import queue
-from ML.OCR_Pipeline.SftpConnection import SftpConnection
+from SftpConnection import SftpConnection
 
 class SftpPool:
     def __init__(self, hostname, port, username, password, size=8):

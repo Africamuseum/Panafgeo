@@ -5,17 +5,17 @@ from dotenv import load_dotenv
 import logging
 import os
 import pandas as pd
-from ML.Preprocessing.Preprocessing import Preprocessing
-from ML.OCR_Pipeline.Qwen import Qwen
-from ML.OCR_Pipeline.QwenPipeline import QwenPipeline
-from ML.OCR_Pipeline.TesseractPipeline import TesseractPipeline
-from ML.OCR_Pipeline.SftpConnection import SftpConnection
-from ML.OCR_Pipeline.SftpPool import SftpPool
-from ML.OCR_Pipeline.PdfConverter import PdfConverter
-from ML.utils.utils import load_ops, read_image, get_file_b64, decompose_folder_structure
-from ML.OCR_Pipeline.JsonConverter import JsonConverter
-from ML.OCR_Pipeline.Accuracy import Accuracy
-from ML.utils.status import Status
+from Preprocessing import Preprocessing
+from Qwen import Qwen
+from QwenPipeline import QwenPipeline
+from TesseractPipeline import TesseractPipeline
+from SftpConnection import SftpConnection
+from SftpPool import SftpPool
+from PdfConverter import PdfConverter
+from utils import load_ops, read_image, get_file_b64, decompose_folder_structure
+from JsonConverter import JsonConverter
+from Accuracy import Accuracy
+from status import Status
 
 load_dotenv()
 

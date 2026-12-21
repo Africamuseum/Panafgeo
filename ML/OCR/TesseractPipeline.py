@@ -1,5 +1,5 @@
-from ML.Tesseract.Tesseract import Tesseract
-from ML.Preprocessing.Preprocessing import Preprocessing
+from Tesseract import Tesseract
+from Preprocessing import Preprocessing
 
 class TesseractPipeline:
     def __init__(self, ops):

@@ -5,9 +5,9 @@ import json
 import logging
 import os
 from PIL import Image
-from ML.OCR_Pipeline.SftpPool import SftpPool
-from ML.utils.utils import read_image, relative_folder
-from ML.utils.status import Status
+from SftpPool import SftpPool
+from utils import read_image, relative_folder
+from status import Status
 
 class PdfConverter:
     def __init__(self, nas_root, output_path, hostname, port, username, password):
